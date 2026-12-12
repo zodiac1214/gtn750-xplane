@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Assemble the X-Plane plugin folder: dist/GTN750/{win_x64, mac_x64 or lin_x64/GTN750.xpl, web/, README.txt,
+# Assemble the X-Plane plugin folder: dist/GTN750/{win_x64, mac_x64 or lin_x64/GTN750.xpl, web/, xplane/, README.txt,
 # skunkcrafts_updater.cfg}.
 #     plugin/package.sh <path to GTN750.xpl> [output folder, default dist] [win_x64 | mac_x64 | lin_x64, default win_x64]
 set -euo pipefail
@@ -20,6 +20,7 @@ cp plugin/README.txt "$dest/README.txt"
 cp LICENSE "$dest/LICENSE.txt"
 cp plugin/settings-example.txt "$dest/settings-example.txt"
 cp THIRD_PARTY_NOTICES.txt "$dest/THIRD_PARTY_NOTICES.txt"
+cp -r xplane "$dest/xplane"
 # SkunkCrafts Updater finds the plugin by this file and checks its depot for newer releases.
 # Same text as plugin/skunkcrafts_depot.py cfg (the depot build refuses a ZIP whose file differs).
 version=$(sed -n 's/^project(GTN750Panel VERSION \([0-9.]*\).*/\1/p' plugin/CMakeLists.txt)

@@ -1,5 +1,5 @@
 // X-Plane plugin entry points: starts the panel web server with X-Plane, runs the main-thread work in a
-// flight loop, and adds Plugins > GTN 750 Panel to show the tablet addresses.
+// flight loop, and adds Plugins > GTN 750 Panel to show the tablet addresses and an in-sim GTN CEF window.
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -26,10 +26,16 @@ using namespace gtn;
 
 namespace {
 
+constexpr int MENU_SHOW_ADDRESSES = 1;
+constexpr int MENU_SHOW_IN_SIM_GTN = 2;
+constexpr int MENU_RELOAD_IN_SIM_GTN = 3;
+constexpr int MENU_HIDE_IN_SIM_GTN = 4;
+
 std::unique_ptr<PanelServer> server;
 XPLMFlightLoopID loop_id = nullptr;
 XPLMMenuID menu_id = nullptr;
-XPLMWindowID window = nullptr;
+XPLMWindowID addresses_window = nullptr;
+XPLMWindowID gtn_window = nullptr;
 fs::path plugin_folder;
 double next_sync = 0;
 std::vector<std::string> window_lines;
@@ -124,7 +130,7 @@ int window_wheel(XPLMWindowID, int, int, int, int, void*) { return 1; }
 
 void show_window() {
     build_window_lines();
-    if (!window) {
+    if (!addresses_window) {
         int sl, st, sr, sb;
         XPLMGetScreenBoundsGlobal(&sl, &st, &sr, &sb);
         int w = 560, h = 40 + int(window_lines.size()) * 18;
@@ -145,17 +151,91 @@ void show_window() {
         params.handleMouseWheelFunc = window_wheel;
         params.decorateAsFloatingWindow = xplm_WindowDecorationRoundRectangle;
         params.layer = xplm_WindowLayerFloatingWindows;
-        window = XPLMCreateWindowEx(&params);
-        XPLMSetWindowPositioningMode(window, xplm_WindowPositionFree, -1);
-        XPLMSetWindowTitle(window, "GTN 750 Panel");
+        addresses_window = XPLMCreateWindowEx(&params);
+        XPLMSetWindowPositioningMode(addresses_window, xplm_WindowPositionFree, -1);
+        XPLMSetWindowTitle(addresses_window, "GTN 750 Panel");
     } else {
-        XPLMSetWindowIsVisible(window, 1);
-        XPLMBringWindowToFront(window);
+        XPLMSetWindowIsVisible(addresses_window, 1);
+        XPLMBringWindowToFront(addresses_window);
     }
 }
 
+void browser_load_finished(XPLMWindowID, const char* url, void*) {
+    log(std::string("In-sim GTN loaded: ") + (url ? url : ""));
+}
+
+void browser_load_error(XPLMWindowID, const char* url, const char* error, void*) {
+    log(std::string("In-sim GTN load failed for ") + (url ? url : "(unknown)") + ": " + (error ? error : "unknown error"));
+}
+
+std::string local_gtn_url() {
+    if (!server || !server->error().empty()) return "";
+    std::string url = fmt("http://127.0.0.1:%d/", server->config().port);
+    if (!server->config().key.empty()) url += "#key=" + server->config().key;
+    return url;
+}
+
+void show_in_sim_gtn() {
+    if (!server || !server->error().empty()) {
+        show_window();
+        return;
+    }
+    if (!gtn_window) {
+        int sl, st, sr, sb;
+        XPLMGetScreenBoundsGlobal(&sl, &st, &sr, &sb);
+        int w = 1024, h = 768;
+        int left = (sl + sr - w) / 2, top = (st + sb + h) / 2;
+        XPLMCreateWindow_t params{};
+        params.structSize = sizeof params;
+        params.left = left;
+        params.top = top;
+        params.right = left + w;
+        params.bottom = top - h;
+        params.visible = 1;
+        params.drawWindowFunc = nullptr;
+        params.handleMouseClickFunc = nullptr;
+        params.handleRightClickFunc = nullptr;
+        params.handleKeyFunc = nullptr;
+        params.handleCursorFunc = nullptr;
+        params.handleMouseWheelFunc = nullptr;
+        params.decorateAsFloatingWindow = xplm_WindowDecorationRoundRectangle;
+        params.layer = xplm_WindowLayerFloatingWindows;
+        params.contentType = xplm_WindowContentTypeBrowser;
+        params.browserLoadFinishedFunc = browser_load_finished;
+        params.browserLoadErrorFunc = browser_load_error;
+        gtn_window = XPLMCreateWindowEx(&params);
+        if (!gtn_window) {
+            log("Could not create in-sim GTN window.");
+            return;
+        }
+        XPLMSetWindowPositioningMode(gtn_window, xplm_WindowPositionFree, -1);
+        XPLMSetWindowTitle(gtn_window, "GTN 750 (in-sim)");
+    } else {
+        XPLMSetWindowIsVisible(gtn_window, 1);
+        XPLMBringWindowToFront(gtn_window);
+    }
+    std::string url = local_gtn_url();
+    if (!url.empty()) XPLMWindowSetURL(gtn_window, url.c_str());
+}
+
+void reload_in_sim_gtn() {
+    if (gtn_window) XPLMWindowRefresh(gtn_window, 1);
+}
+
+void hide_in_sim_gtn() {
+    if (gtn_window) XPLMSetWindowIsVisible(gtn_window, 0);
+}
+
+void destroy_in_sim_gtn() {
+    if (gtn_window) XPLMDestroyWindow(gtn_window);
+    gtn_window = nullptr;
+}
+
 void menu_handler(void*, void* item) {
-    if (item == reinterpret_cast<void*>(1)) show_window();
+    if (item == reinterpret_cast<void*>(MENU_SHOW_ADDRESSES)) show_window();
+    if (item == reinterpret_cast<void*>(MENU_SHOW_IN_SIM_GTN)) show_in_sim_gtn();
+    if (item == reinterpret_cast<void*>(MENU_RELOAD_IN_SIM_GTN)) reload_in_sim_gtn();
+    if (item == reinterpret_cast<void*>(MENU_HIDE_IN_SIM_GTN)) hide_in_sim_gtn();
 }
 
 float flight_loop(float, float, int, void*) {
@@ -186,13 +266,17 @@ PLUGIN_API int XPluginStart(char* name, char* sig, char* desc) {
     plugin_folder = u8path(path).parent_path().parent_path();  // .../plugins/GTN750/win_x64/GTN750.xpl
     int item = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "GTN 750 Panel", nullptr, 0);
     menu_id = XPLMCreateMenu("GTN 750 Panel", XPLMFindPluginsMenu(), item, menu_handler, nullptr);
-    XPLMAppendMenuItem(menu_id, "Show tablet addresses", reinterpret_cast<void*>(1), 0);
+    XPLMAppendMenuItem(menu_id, "Show tablet addresses", reinterpret_cast<void*>(MENU_SHOW_ADDRESSES), 0);
+    XPLMAppendMenuItem(menu_id, "Show in-sim GTN 750 (CEF)", reinterpret_cast<void*>(MENU_SHOW_IN_SIM_GTN), 0);
+    XPLMAppendMenuItem(menu_id, "Reload in-sim GTN 750", reinterpret_cast<void*>(MENU_RELOAD_IN_SIM_GTN), 0);
+    XPLMAppendMenuItem(menu_id, "Hide in-sim GTN 750", reinterpret_cast<void*>(MENU_HIDE_IN_SIM_GTN), 0);
     return 1;
 }
 
 PLUGIN_API void XPluginStop() {
-    if (window) XPLMDestroyWindow(window);
-    window = nullptr;
+    if (addresses_window) XPLMDestroyWindow(addresses_window);
+    addresses_window = nullptr;
+    destroy_in_sim_gtn();
     if (menu_id) XPLMDestroyMenu(menu_id);
     menu_id = nullptr;
 #ifdef _WIN32
@@ -229,6 +313,7 @@ PLUGIN_API int XPluginEnable() {
 }
 
 PLUGIN_API void XPluginDisable() {
+    destroy_in_sim_gtn();
     main_thread().stop();  // first, so web threads waiting on X-Plane are released
     if (server) server->stop();
     server.reset();

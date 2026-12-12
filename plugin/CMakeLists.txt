@@ -25,9 +25,9 @@ add_library(gtn750_core STATIC
     src/sevenzip.c
     ${LZMA_SOURCES})
 target_include_directories(gtn750_core PUBLIC src ${THIRD_PARTY} ${THIRD_PARTY}/lzma ${THIRD_PARTY}/xplm/XPLM)
-# XPLM410 brings the X-Plane 12.1 flight plan API the GPS bridge needs.
+# XPLM410 brings the X-Plane 12.1 flight plan API the GPS bridge needs; XPLM440 enables CEF browser windows.
 target_compile_definitions(gtn750_core PUBLIC "GTN750_VERSION=\"${PROJECT_VERSION}\"")
-target_compile_definitions(gtn750_core PUBLIC XPLM200 XPLM210 XPLM300 XPLM301 XPLM303 XPLM400 XPLM410)
+target_compile_definitions(gtn750_core PUBLIC XPLM200 XPLM210 XPLM300 XPLM301 XPLM303 XPLM400 XPLM410 XPLM440)
 if(WIN32)
     target_compile_definitions(gtn750_core PUBLIC IBM=1 APL=0 LIN=0 _WIN32_WINNT=0x0A00 NOMINMAX _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(gtn750_core PUBLIC ws2_32 iphlpapi)

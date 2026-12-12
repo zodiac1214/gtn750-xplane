@@ -16,6 +16,13 @@ The bezel and screen keep the unit's native 600 × 708 pixels and scale as a who
 
 For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the other pages); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time. If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
+## In-sim GTN 750 window and Plane Maker object
+
+The plugin can open the GTN page directly in X-Plane with **Plugins → GTN 750 Panel → Show in-sim GTN 750 (CEF)**. Use **Reload in-sim GTN 750** after large layout changes, and **Hide in-sim GTN 750** to close it without disabling the plugin.
+This needs an X-Plane build that exposes the SDK 4.4 browser-window (CEF) API.
+
+For aircraft integration work, a starter Plane Maker object is included in `xplane/gtn750/` (`objects/GTN750-Cef-Screen.obj` and texture). Copy it into an aircraft object folder, add it as a misc object in Plane Maker, then tune the placement per aircraft.
+
 ## The panels
 
 ### GTN 750

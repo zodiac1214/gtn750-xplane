@@ -231,8 +231,15 @@ void XPLMSetWindowPositioningMode(XPLMWindowID, XPLMWindowPositioningMode, int) 
 void XPLMSetWindowTitle(XPLMWindowID, const char*) {}
 void XPLMSetWindowIsVisible(XPLMWindowID, int) {}
 void XPLMBringWindowToFront(XPLMWindowID) {}
+void XPLMWindowSetURL(XPLMWindowID, const char*) {}
+void XPLMWindowRefresh(XPLMWindowID, int) {}
 void XPLMGetScreenBoundsGlobal(int* l, int* t, int* r, int* b) { *l = 0, *t = 1080, *r = 1920, *b = 0; }
 void XPLMDrawString(float*, int, int, const char*, int*, XPLMFontID) {}
+void* XPLMFindSymbol(const char* name) {
+    if (std::strcmp(name, "XPLMWindowSetURL") == 0) return reinterpret_cast<void*>(XPLMWindowSetURL);
+    if (std::strcmp(name, "XPLMWindowRefresh") == 0) return reinterpret_cast<void*>(XPLMWindowRefresh);
+    return nullptr;
+}
 XPLMFlightLoopID XPLMCreateFlightLoop(XPLMCreateFlightLoop_t* p) {
     loop_fn = p->callbackFunc;
     return reinterpret_cast<XPLMFlightLoopID>(4);
