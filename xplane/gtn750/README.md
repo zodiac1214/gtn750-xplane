@@ -2,7 +2,7 @@
 
 This folder contains a **starter OBJ8 model** for adding a GTN 750 spot to an aircraft in Plane Maker.
 
-- `objects/GTN750-Cef-Screen.obj` — starter display surface (ready to place as a misc object).
+- `objects/GTN750-Cef-Screen.obj` — starter 3D GTN-style unit with a thick body, raised bezel/frame, inset display, control bands, and side knobs.
 - `objects/GTN750-Cef-Screen.png` — starter GTN-style texture with a bezel, screen, knobs, and control bands.
 
 ## What this gives you now
