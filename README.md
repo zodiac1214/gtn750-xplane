@@ -11,7 +11,6 @@ Turn a tablet and a phone into a home IFR panel for X-Plane 12 on **Windows**, *
 | Page | What it is | Best on |
 |---|---|---|
 | **GTN 750** | Map, flight plan, procedures, Direct-To, Nearest, Traffic, Weather, Utilities, COM/NAV and transponder, with the **GFC 500** autopilot beside or under it | Tablet |
-| **In-sim GTN 750** | Native CEF window inside X-Plane (`Plugins → GTN 750 Panel → Show in-sim GTN 750 (CEF)`) | X-Plane screen |
 | **G5** | Attitude and HSI | Phone |
 | **Radios** | Audio panel, two COM/NAV, DME, transponder and ADF | Tablet or phone |
 | **1 engine** | Engine monitor for singles: MAP, RPM, EGT/CHT per cylinder, oil, fuel | Tablet or phone |
@@ -36,7 +35,6 @@ Screenshots come from the plugin's test server with sample data, not from a real
 ## What you need
 
 - **X-Plane 12.1 or later** on a Windows PC, a Mac (Apple silicon or Intel) or a 64-bit Linux PC.
-- For the **in-sim GTN CEF window**, use an X-Plane build that exposes the SDK 4.4 browser-window API.
 - An aircraft whose GPS X-Plane runs itself: the default G1000 aircraft, steam-gauge aircraft with a GNS 430/530, or FMS aircraft. The Laminar **Cessna 172 SP G1000** is the most tested; the Cessna T210 (Carenado, and SimCoders REP engine readings) is also supported. Add-ons with their own GTN or G1000 may not take the flight plan.
 - A tablet (and optionally a phone) on the **same Wi-Fi** as the computer, with any modern browser (Chrome on Android, Safari on iPad and iPhone).
 
@@ -49,15 +47,16 @@ Screenshots come from the plugin's test server with sample data, not from a real
 
 **Updates:** from the release after v0.1.0, [SkunkCrafts Updater](https://updater.skunkcrafts.com/) finds the plugin in `Resources/plugins` and offers each new version. Your settings and paired devices are kept. If you have v0.1.0, install a newer zip by hand once.
 
+## In the cockpit (X-Plane 12.4.4 or later)
+
+The same GTN 750 also works inside X-Plane: a 3D unit for the aircraft's panel with a live touchscreen, keys and knobs, and a pop-up. The pop-up works in any aircraft: **Plugins → GTN 750 Panel → Show or hide the GTN 750 pop-up**. To put the unit in a panel, see the [User guide](docs/USER_GUIDE.md#the-gtn-750-in-the-cockpit).
+
 ## Fly
 
 1. Start X-Plane and load a flight.
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**.
-3. Optional for in-sim use: open **Plugins → GTN 750 Panel → Show in-sim GTN 750 (CEF)**.
-4. Type the address from step 2 (such as `http://192.168.1.20:8750/`) into the tablet's browser. If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections; on Linux, open TCP port 8750 if a firewall is on.
-5. Tap the **panel key** (just above the full-screen key on the GTN bezel, bottom-left on the other pages) to switch between G5, GTN 750, Radios, 1 engine and 2 engines. Tap the full-screen key, or add the page to the Home screen, for a full-screen panel.
-
-To place a GTN object in an aircraft with Plane Maker, use `xplane/gtn750/` in this repository (shipped in plugin zips as `GTN750/xplane/gtn750/`).
+3. Type the address it shows (such as `http://192.168.1.20:8750/`) into the tablet's browser. If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections; on Linux, open TCP port 8750 if a firewall is on.
+4. Tap the **panel key** (just above the full-screen key on the GTN bezel, bottom-left on the other pages) to switch between G5, GTN 750, Radios, 1 engine and 2 engines. Tap the full-screen key, or add the page to the Home screen, for a full-screen panel.
 
 ## Problems?
 

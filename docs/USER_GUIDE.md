@@ -16,13 +16,6 @@ The bezel and screen keep the unit's native 600 × 708 pixels and scale as a who
 
 For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the other pages); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time. If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
-## In-sim GTN 750 window and Plane Maker object
-
-The plugin can open the GTN page directly in X-Plane with **Plugins → GTN 750 Panel → Show in-sim GTN 750 (CEF)**. Use **Reload in-sim GTN 750** after large layout changes, and **Hide in-sim GTN 750** to close it without disabling the plugin.
-This needs an X-Plane build that exposes the SDK 4.4 browser-window (CEF) API.
-
-For aircraft integration work, a starter Plane Maker object is included in `xplane/gtn750/` (`objects/GTN750-Cef-Screen.obj` and texture). Copy it into an aircraft object folder, add it as a misc object in Plane Maker, then tune the placement per aircraft.
-
 ## The panels
 
 ### GTN 750
@@ -40,6 +33,24 @@ For aircraft integration work, a starter Plane Maker object is included in `xpla
 - **COM / NAV**: tap the active frequency to swap it with standby. Tap the standby frequency to tune: type digits only (2-1-5 gives 121.500), **Enter** sets standby, **XFER** sets it and makes it active, **Find** lists recent, nearest, flight plan and saved frequencies.
 - **XPDR**: tap the code to enter a squawk or change mode. **Audio Panel** and **Intercom** open their pages from the top strip.
 - **Grayed-out keys** are functions of the real unit that this panel does not have (Services, the other Utilities, some Nearest and Waypoint Info pages, some Audio Panel keys, MSG). They are dimmed with a dashed frame, and a tap says "… is not available in this panel." instead of doing nothing.
+
+### The GTN 750 in the cockpit
+
+Needs X-Plane 12.4.4 or later; on older versions only the tablet pages work. **Plugins → GTN 750 Panel** shows or hides the pop-up and reloads its page.
+
+To put the 3D unit in an aircraft (work on a copy of the aircraft):
+
+1. Copy the four `GTN750` files from the plugin's `3D` folder into the aircraft's `objects` folder.
+2. In Plane Maker, open the aircraft, add `GTN750.obj` under **Standard → Objects** and place it: its origin is on the surface of the instrument panel, in the middle of the unit, which is 6.25 × 6.00 in. Move or hide the radios it replaces.
+3. Tick **clickable** for it, or the screen and knobs do not respond.
+
+The screen takes touches. The middle of a knob pushes it, its rim or the mouse wheel turns it:
+
+- **Right knobs**: standby frequency, large knob MHz and small knob kHz. Push the small knob to change between COM and NAV; hold it to swap active and standby. With a letter keypad open, the small knob changes the last letter and the large one adds or removes one.
+- **Volume knob**: volume of COM 1, or of NAV 1 after pushing the small right knob. Pushing it turns the NAV ident on or off; X-Plane's COM radios have no squelch to open.
+- **HOME**: Home page; hold for the map. **Direct-To**: Direct-To.
+
+Every key and knob is also an X-Plane command (`gtn750/home`, `direct_to`, `volume_up`, `volume_down`, `volume_push`, `outer_knob_up`, `outer_knob_down`, `inner_knob_up`, `inner_knob_down`, `inner_knob_push`, `popup`) to bind to a keyboard or hardware. The screen is dark when the aircraft's first electrical bus has no power.
 
 ### GFC 500
 

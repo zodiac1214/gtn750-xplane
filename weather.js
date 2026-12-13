@@ -90,7 +90,7 @@ function weatherPage(screen,grid){
   }
   const legend=document.createElement('section');legend.id='wxLegend';legend.setAttribute('aria-label','Weather legend');view.append(legend);
   canvas.onclick=e=>{ // a METAR flag opens its report
-    const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+    const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)/panelScale,y=(e.clientY-box.top)/panelScale;
     let best=null,dist=24;
     for(const f of wxFlags){const d=Math.hypot(f.x-x,f.y-y);if(d<dist){dist=d;best=f.a;}}
     if(best){wxAirport=best.id;go('METAR');}

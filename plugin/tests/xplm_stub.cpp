@@ -176,6 +176,26 @@ void XPLMCommandOnce(XPLMCommandRef c) {
     delete name;
 }
 
+// The GTN 750 in the cockpit (unit.cpp): this stand-in is an X-Plane without the browser of SDK 4.4, so it stays off.
+void* XPLMFindSymbol(const char*) { return nullptr; }
+XPLMCommandRef XPLMCreateCommand(const char* name, const char*) { return XPLMFindCommand(name); }
+void XPLMRegisterCommandHandler(XPLMCommandRef, XPLMCommandCallback_f, int, void*) {}
+void XPLMUnregisterCommandHandler(XPLMCommandRef, XPLMCommandCallback_f, int, void*) {}
+XPLMDataRef XPLMRegisterDataAccessor(const char* name, XPLMDataTypeID, int, XPLMGetDatai_f, XPLMSetDatai_f, XPLMGetDataf_f, XPLMSetDataf_f, XPLMGetDatad_f,
+                                     XPLMSetDatad_f, XPLMGetDatavi_f, XPLMSetDatavi_f, XPLMGetDatavf_f, XPLMSetDatavf_f, XPLMGetDatab_f, XPLMSetDatab_f, void*,
+                                     void*) {
+    return get(name);
+}
+void XPLMUnregisterDataAccessor(XPLMDataRef) {}
+XPLMAvionicsID XPLMCreateAvionicsEx(XPLMCreateAvionics_t*) { return nullptr; }
+void XPLMDestroyAvionics(XPLMAvionicsID) {}
+int XPLMIsAvionicsBound(XPLMAvionicsID) { return 0; }
+int XPLMIsAvionicsPopupVisible(XPLMAvionicsID) { return 0; }
+void XPLMSetAvionicsPopupVisible(XPLMAvionicsID, int) {}
+void XPLMSetAvionicsGeometry(XPLMAvionicsID, int, int, int, int) {}
+float XPLMGetAvionicsBrightnessRheo(XPLMAvionicsID) { return 1; }
+float XPLMGetAvionicsBusVoltsRatio(XPLMAvionicsID) { return 1; }
+
 void XPLMGetNthAircraftModel(int, char* file, char* path) {
     if (file) std::strcpy(file, "Cessna_172SP_G1000.acf");
     if (path) std::strcpy(path, "");
@@ -231,15 +251,8 @@ void XPLMSetWindowPositioningMode(XPLMWindowID, XPLMWindowPositioningMode, int) 
 void XPLMSetWindowTitle(XPLMWindowID, const char*) {}
 void XPLMSetWindowIsVisible(XPLMWindowID, int) {}
 void XPLMBringWindowToFront(XPLMWindowID) {}
-void XPLMWindowSetURL(XPLMWindowID, const char*) {}
-void XPLMWindowRefresh(XPLMWindowID, int) {}
 void XPLMGetScreenBoundsGlobal(int* l, int* t, int* r, int* b) { *l = 0, *t = 1080, *r = 1920, *b = 0; }
 void XPLMDrawString(float*, int, int, const char*, int*, XPLMFontID) {}
-void* XPLMFindSymbol(const char* name) {
-    if (std::strcmp(name, "XPLMWindowSetURL") == 0) return reinterpret_cast<void*>(XPLMWindowSetURL);
-    if (std::strcmp(name, "XPLMWindowRefresh") == 0) return reinterpret_cast<void*>(XPLMWindowRefresh);
-    return nullptr;
-}
 XPLMFlightLoopID XPLMCreateFlightLoop(XPLMCreateFlightLoop_t* p) {
     loop_fn = p->callbackFunc;
     return reinterpret_cast<XPLMFlightLoopID>(4);

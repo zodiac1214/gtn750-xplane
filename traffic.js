@@ -90,8 +90,7 @@ function zoomTraffic(step){
 }
 function drawTraffic(){
   const cv=document.getElementById('trafficView');if(!cv)return;
-  const box=cv.getBoundingClientRect();if(box.width<1||box.height<1)return;
-  const w=Math.round(box.width),h=Math.round(box.height),dpr=devicePixelRatio||1;
+  const {w,h,dpr}=canvasSize(cv);if(w<1||h<1)return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);

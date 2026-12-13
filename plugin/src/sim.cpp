@@ -300,6 +300,7 @@ const Pairs& refs() {
             std::string suffix = radio == "com1" ? "_833" : "";
             p.push_back({radio + "_active_khz", RADIO + radio + "_frequency_hz" + suffix});
             p.push_back({radio + "_standby_khz", RADIO + radio + "_standby_frequency_hz" + suffix});
+            p.push_back({radio + "_volume", RADIO + "audio_volume_" + radio});
         }
         for (std::string rx : {"com1", "com2", "nav1", "nav2"}) p.push_back({"listen_" + rx, RADIO + "audio_selection_" + rx});
         p.push_back({"VNAV", AP + "vnav_status"});
@@ -605,6 +606,9 @@ void control(const std::string& action, const json& jvalue) {
         target = double(py_floor_div(value, 10));
     } else if (action == "adf1_standby_khz") {
         valid = 100 <= value && value <= 1799;
+    } else if (action == "com1_volume" || action == "nav1_volume") {
+        valid = 0 <= value && value <= 100;
+        target = double(value) / 100;
     } else if (action == "adfMode") {
         valid = value >= 0 && value <= 3;  // off, antenna, ADF, tone (BFO)
     } else if (action == "baro_hundredths") {

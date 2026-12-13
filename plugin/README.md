@@ -1,6 +1,6 @@
 # GTN750.xpl: the panel as a native X-Plane plugin
 
-A C++ X-Plane 12 plugin that serves the panel. It reads and writes datarefs and commands directly, drives the GPS flight plan through the XPLM flight plan API (X-Plane 12.1+), reads the navigation, scenery and elevation data from the X-Plane folder, and serves the pages (`/`, `/g5`, `/avionics`, `/single-engine`, `/engines`) and their API on port 8750. It also exposes a native in-sim CEF GTN window from the plugin menu (`Show in-sim GTN 750 (CEF)`) through SDK 4.4 browser APIs. It replaced the original Python bridge (`server.py`, `cockpit.py`, `GTNTraining.lua`), which this fork no longer ships; the source comments still name the Python functions each part was ported from.
+A C++ X-Plane 12 plugin that serves the panel. It reads and writes datarefs and commands directly, drives the GPS flight plan through the XPLM flight plan API (X-Plane 12.1+), reads the navigation, scenery and elevation data from the X-Plane folder, and serves the pages (`/`, `/g5`, `/avionics`, `/single-engine`, `/engines`) and their API on port 8750. It replaced the original Python bridge (`server.py`, `cockpit.py`, `GTNTraining.lua`), which this fork no longer ships; the source comments still name the Python functions each part was ported from.
 
 ## Install (Windows)
 

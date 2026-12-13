@@ -3,7 +3,6 @@ GTN 750 Panel - X-Plane 12 plugin (Windows, macOS and Linux)
 
 Needs X-Plane 12.1 or later and an aircraft whose GPS X-Plane runs itself
 (G1000, GNS 430/530 or FMS). The Laminar Cessna 172 SP G1000 is the most tested.
-For the in-sim CEF window, use an X-Plane build with SDK 4.4 browser-window support.
 No Python and no FlyWithLua needed.
 
 Install
@@ -18,14 +17,16 @@ Install
 3. Start X-Plane and load a flight in any aircraft with a GPS.
 4. Menu Plugins > GTN 750 Panel > Show tablet addresses. Open the addresses it
    shows on the tablet (GTN) and on the phone (/g5).
-   Optional for in-sim use: Plugins > GTN 750 Panel > Show in-sim GTN 750 (CEF).
    The panel key on each page switches to the G5s, Radios (/avionics),
    1 engine (/single-engine) and 2 engines (/engines).
    If Windows asks whether X-Plane may use the network, allow private networks.
    On a Mac, allow incoming connections for X-Plane if macOS asks.
    On Linux, open TCP port 8750 if a firewall (such as ufw) is on.
 
-Plane Maker starter object: GTN750/xplane/gtn750/ (README + OBJ + texture).
+GTN 750 in the cockpit (X-Plane 12.4.4 or later): Plugins > GTN 750 Panel >
+Show or hide the GTN 750 pop-up. For an aircraft's panel, copy the files in the 3D
+folder to the aircraft's objects folder, add GTN750.obj in Plane Maker and tick
+"clickable".
 
 Updates: SkunkCrafts Updater finds this folder by skunkcrafts_updater.cfg and
 installs new releases (close X-Plane first). settings.txt and paired devices
