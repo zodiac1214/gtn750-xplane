@@ -192,6 +192,8 @@ void XPLMDestroyAvionics(XPLMAvionicsID) {}
 int XPLMIsAvionicsBound(XPLMAvionicsID) { return 0; }
 int XPLMIsAvionicsPopupVisible(XPLMAvionicsID) { return 0; }
 void XPLMSetAvionicsPopupVisible(XPLMAvionicsID, int) {}
+void XPLMTakeAvionicsKeyboardFocus(XPLMAvionicsID) {}
+int XPLMHasAvionicsKeyboardFocus(XPLMAvionicsID) { return 0; }
 void XPLMSetAvionicsGeometry(XPLMAvionicsID, int, int, int, int) {}
 float XPLMGetAvionicsBrightnessRheo(XPLMAvionicsID) { return 1; }
 float XPLMGetAvionicsBusVoltsRatio(XPLMAvionicsID) { return 1; }

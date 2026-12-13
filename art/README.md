@@ -23,4 +23,5 @@ Each sprite keeps the cell size and order the CSS expects.
 
 makes `3D/` (OBJ and textures for X-Plane) and the pop-up's face, `bezel-unit.webp` and `bezel-knobs.webp`, from the same model.
 `layout.py` says where the keys and knobs are, `model.py` is the shape and the OBJ's commands, `build.py` the colors and legends.
-After moving something in `layout.py`, move it in `bezel.css` too; the screen is also in `plugin/src/unit.h`.
+After moving something in `layout.py`, move it in `bezel.css` too; the size of the unit is also in `plugin/src/unit.h`.
+Proportions follow the real unit; the artwork is original and has no Garmin logo.

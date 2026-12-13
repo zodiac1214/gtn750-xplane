@@ -3,7 +3,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090b0d"><meta name="apple-mobile-web-app-title" content="GTN 750"><link rel="manifest" href="/manifest.json">
 <title>GTN 750 practice panel</title>
 <link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/gtn.css"><link rel="stylesheet" href="/bezel.css">
-<script>const inSim=location.pathname==='/in-sim';if(inSim)document.documentElement.classList.add('inSim');</script>
+<script>const inSim=location.pathname==='/in-sim';if(inSim)document.documentElement.classList.add('inSim');
+// For the Charts page (charts.js): the settings come along in the address.
+if(inSim)try{for(const [k,v] of JSON.parse(new URLSearchParams(location.hash.slice(1)).get('settings')||'[]'))localStorage.setItem(k,v);}catch{}</script>
 <main><div class="unit"><div class="display">
 <div class="radioStrip"><div class="radioWin" data-win="com1"><button class="activeKey" data-active="com1" aria-label="COM1 active frequency, transfer"><small>COM</small><strong>—</strong></button><i class="flip" aria-hidden="true">↕</i><button data-radio="com1" aria-label="COM1 standby frequency"><small>STBY</small><span>—</span></button></div>
 <div class="audioStack"><button id="audioBtn">Audio Panel</button><button id="icsBtn">Intercom</button></div>
@@ -205,7 +207,7 @@ function render() {
   } else if (page === 'METAR') {
     grid.remove();metarPage(screen);
   } else if (page === 'Charts') {
-    note('No approach plates in this panel. Use your own charts.');
+    note('Navigraph Charts opens here on the GTN 750 in the X-Plane cockpit. This page has no charts.');
   } else if (page === 'Map') {
     screen.className='mapPage';
     const view=document.createElement('div');view.className='mapView';screen.prepend(view);

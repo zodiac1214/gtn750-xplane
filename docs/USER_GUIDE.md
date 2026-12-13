@@ -40,9 +40,9 @@ Needs X-Plane 12.4.4 or later; on older versions only the tablet pages work. **P
 
 To put the 3D unit in an aircraft (work on a copy of the aircraft):
 
-1. Copy the four `GTN750` files from the plugin's `3D` folder into the aircraft's `objects` folder.
-2. In Plane Maker, open the aircraft, add `GTN750.obj` under **Standard → Objects** and place it: its origin is on the surface of the instrument panel, in the middle of the unit, which is 6.25 × 6.00 in. Move or hide the radios it replaces.
-3. Tick **clickable** for it, or the screen and knobs do not respond.
+1. Put the whole `GTN750` plugin folder in the aircraft's `plugins` folder. The 3D unit and its textures stay inside it, in `3D`. Keep only one copy of the plugin: not here and in `Resources/plugins` too.
+2. In Plane Maker, open the aircraft, add `GTN750.obj` (the unit) and `GTN750_screen.obj` (its screen) from `plugins/GTN750/3D` under **Standard → Objects**. Give both the same position and angles: the origin is on the surface of the instrument panel, in the middle of the unit, which is 6.25 × 6.00 in. Move or hide the radios it replaces.
+3. Tick **clickable** for both, or the screen and knobs do not respond.
 
 The screen takes touches. The middle of a knob pushes it, its rim or the mouse wheel turns it:
 
@@ -51,6 +51,8 @@ The screen takes touches. The middle of a knob pushes it, its rim or the mouse w
 - **HOME**: Home page; hold for the map. **Direct-To**: Direct-To.
 
 Every key and knob is also an X-Plane command (`gtn750/home`, `direct_to`, `volume_up`, `volume_down`, `volume_push`, `outer_knob_up`, `outer_knob_down`, `inner_knob_up`, `inner_knob_down`, `inner_knob_push`, `popup`) to bind to a keyboard or hardware. The screen is dark when the aircraft's first electrical bus has no power.
+
+**Charts** opens [Navigraph Charts](https://charts.navigraph.com) inside the GTN's Charts page, with the radios, keys and knobs still working around it. It is Navigraph's own website and needs your own Navigraph account. The first time, tap **Sign in**: the pop-up opens with Navigraph's sign-in page, where you can type. The GTN comes back when you are signed in; **HOME** leaves without signing in. The panel does not see your password or keep any chart. Tablets and phones do not show charts.
 
 ### GFC 500
 

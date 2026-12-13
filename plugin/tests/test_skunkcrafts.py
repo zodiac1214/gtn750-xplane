@@ -54,7 +54,7 @@ class SkunkcraftsTest(unittest.TestCase):
             self.assertEqual(set(white), set(sizes))
             self.assertIn("win_x64/GTN750.xpl", white)
             self.assertIn("web/index.html", white)
-            for name in ("web/bezel.js", "web/bezel-unit.webp", "3D/GTN750.obj", "3D/GTN750_ALB.png"):
+            for name in ("web/bezel.js", "web/charts.js", "web/bezel-unit.webp", "3D/GTN750.obj", "3D/GTN750_ALB.png"):
                 self.assertIn(name, white)
             for never in ("settings.txt", "panel-key.txt", depot.CFG, "skunkcrafts/crc_cache.txt"):
                 self.assertNotIn(never, white)

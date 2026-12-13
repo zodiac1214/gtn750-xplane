@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the 3D GTN 750 and the face of its pop-up. Needs Blender, Pillow and cwebp.
+"""Builds the 3D GTN 750 and the face of its pop-up. Needs Blender, numpy, Pillow and cwebp.
 
     python3 art/3d/build.py [path to blender]
 
@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from layout import ATLAS, H, HOME, KNOB_SCALE, KNOBS, PLACE, VOLUME, VOLUME_R, W
+from layout import ATLAS, H, HOME, KNOBS, PLACE, VOLUME, W
 
 REPO = Path(__file__).resolve().parents[2]
 BLENDER = sys.argv[1] if len(sys.argv) > 1 else shutil.which("blender") or "/Applications/Blender.app/Contents/MacOS/Blender"
@@ -29,8 +29,9 @@ MATERIALS = [((20, 20, 22), 0.30, 1.0),
              ((29, 29, 31), 0.42, 0.6),       # knob
              ((3, 3, 4), 0.94, 0.0),          # glass
              ((9, 9, 10), 0.20, 1.0),         # pocket
-             ((46, 60, 92), 0.60, 0.3),       # card
-             ((42, 43, 45), 0.40, 0.0)]       # tray: stretched far, so no grain
+             ((24, 24, 27), 0.55, 0.3),       # card
+             ((42, 43, 45), 0.40, 0.0),       # tray: stretched far, so no grain
+             ((150, 151, 152), 0.72, 0.4)]    # screw
 
 
 def blender(mode, work):
@@ -38,8 +39,8 @@ def blender(mode, work):
     subprocess.run([BLENDER, "-b", "--python-exit-code", "1", "-P", str(script), "--", mode, str(work)], check=True, stdout=subprocess.DEVNULL)
 
 
-def legends(materials):
-    """White print on the keys, the bezel and the volume knob: coverage 0..1, and the part of it that lights up."""
+def legends():
+    """White print on the keys and the bezel: coverage 0..1, and the part of it that lights up."""
     k = 4  # drawn four times larger, then reduced
     s = SIZE / ATLAS * k
     at = lambda x, y: ((x + EDGE[0]) * s, (y + EDGE[1]) * s)
@@ -54,13 +55,7 @@ def legends(materials):
     d.line([at(x - 23, y), at(x + 16, y)], 255, round(3.6 * s))
     d.polygon([at(x + 28, y), at(x + 14, y - 8), at(x + 14, y + 8)], 255)
     d = ImageDraw.Draw(plain)
-    d.text(at(HOME[0], 29), "GTN 750", 255, font(17), anchor="mm")
-    # The mark on the volume knob's cap, which follows the knurled strip of its side in the texture.
-    cx = PLACE["volume"][0] + KNOB_SCALE * VOLUME_R
-    column = materials[:, round((cx + EDGE[0]) * SIZE / ATLAS)] == 3
-    starts = np.flatnonzero(np.diff(column.astype(int)) == 1) / SIZE * ATLAS - EDGE[1]
-    top = starts[starts > PLACE["volume"][1] + 5][0]
-    d.line([at(cx, top + 4), at(cx, top + 20)], 235, round(5 * s))
+    d.text(at(HOME[0] - 5, 17), "GTN 750", 255, font(12), anchor="mm")
     small = lambda im: np.asarray(im.resize((SIZE, SIZE), Image.LANCZOS), dtype=np.float32) / 255
     lit, plain = small(lit), small(plain)
     return np.maximum(lit, plain * 0.8), lit
@@ -73,7 +68,7 @@ def textures(work, out):
     rng = np.random.default_rng(750)
     noise = lambda step: np.kron(rng.normal(0, 1, (SIZE // step,) * 2), np.ones((step, step)))  # blocky: a pixel is 0.09 mm
     color, gloss, grain = (np.array([m[i] for m in MATERIALS], dtype=np.float32)[kind] for i in range(3))
-    printed, lit = legends(kind)
+    printed, lit = legends()
 
     shade = 0.25 + 0.75 * ao ** 0.8
     rgb = color * (1 + 0.035 * grain * noise(2))[..., None]
@@ -89,13 +84,19 @@ def textures(work, out):
     Image.fromarray((np.array([255, 250, 236]) * lit[..., None]).astype(np.uint8)).save(out / "GTN750_LIT.png", optimize=True)
 
 
+def screen_textures(out):
+    """Black glass for GTN750_screen.obj."""
+    for name, mode, value in (("ALB", "RGB", (3, 3, 4)), ("LIT", "RGB", (0, 0, 0)), ("NRM", "RGBA", (128, 128, 0, 225))):
+        Image.new(mode, (16, 16), value).save(out / f"GTN750_screen_{name}.png")
+
+
 def pop_up(work, out):
     """bezel-unit.webp: the unit without knobs. bezel-knobs.webp: the volume, large and small knob, 120 GTN pixels apart."""
     webp = lambda png, name: subprocess.run(["cwebp", "-quiet", "-q", "92", "-alpha_q", "100", "-m", "6", str(png), "-o", str(out / name)], check=True)
     webp(work / "render-bezel.png", "bezel-unit.webp")
     strip = Image.new("RGBA", (720, 240))
     for i, (name, (x, y)) in enumerate((("volume", VOLUME), ("outer", KNOBS), ("inner", KNOBS))):
-        knob = Image.open(work / f"render-{name}.png").crop((2 * x - 120, 2 * y - 120, 2 * x + 120, 2 * y + 120))
+        knob = Image.open(work / f"render-{name}.png").crop([round(2 * v + d) for d in (-120, 120) for v in (x, y)])
         strip.paste(knob, (240 * i, 0))
     strip.save(work / "knobs.png")
     webp(work / "knobs.png", "bezel-knobs.webp")
@@ -106,11 +107,12 @@ if __name__ == "__main__":
         work = Path(folder)
         blender("export", work)
         textures(work, work)
+        screen_textures(work)
         blender("render", work)
         target = REPO / "3D"
         target.mkdir(exist_ok=True)
-        for name in ("GTN750.obj", "GTN750_ALB.png", "GTN750_NRM.png", "GTN750_LIT.png"):
-            shutil.copy(work / name, target / name)
+        for file in [*work.glob("GTN750*.obj"), *work.glob("GTN750*.png")]:
+            shutil.copy(file, target)
         pop_up(work, REPO)
         if len(sys.argv) > 2:  # keep the work files to look at
             shutil.copytree(work, sys.argv[2], dirs_exist_ok=True)

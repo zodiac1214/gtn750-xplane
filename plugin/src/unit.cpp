@@ -95,8 +95,9 @@ Control controls[] = {
 };
 
 XPLMAvionicsID device = nullptr;
-XPLMDataRef popup_ref = nullptr, backlight_ref = nullptr, screen_ref = nullptr;
-std::string page_url;
+XPLMDataRef popup_ref = nullptr, backlight_ref = nullptr;
+std::string page_url, loading, settings = "[]";  // settings: the page's own, as JSON
+std::filesystem::path charts_script;
 enum class Page { Blank, Loading, Ready } page = Page::Blank;
 double retry_at = 0, idle_since = 0, last_tick = 0;
 bool powered = true, placed = false;
@@ -152,23 +153,98 @@ const char* on_page_bezel(XPLMAvionicsID, const char* text, void*) {
     return sdk().return_string("null");
 }
 
-void on_loaded(XPLMAvionicsID, const char* url, void*) {
-    if (page != Page::Loading || !url || !starts_with(url, page_url.substr(0, page_url.find('#')))) return;
-    if (retry_at) return;  // the substitute page of a failed load
-    page = Page::Ready;
-    for (Part& p : parts) p.press_to = 0;
-    send_power();
-    log("In-sim GTN 750 page loaded.");
-}
-void on_load_error(XPLMAvionicsID, const char*, const char* error, void*) {
-    if (page != Page::Loading) return;
-    log(std::string("In-sim GTN 750 page did not load: ") + (error ? error : "unknown error") + ". Trying again.");
-    retry_at = now_seconds() + 3;
-}
-void load_page() {
+// --- Pages: the GTN's own, and the Navigraph Charts site for its Charts page.
+// Signing in to Navigraph only works when its pages are the browser's main page, and the sign-in then counts on that site only.
+// So the device goes to a small address of that site, where charts.js shows the GTN page with the charts site inside it.
+
+constexpr const char* CHARTS_SITE = "https://charts.navigraph.com/";
+constexpr const char* CHARTS_HOST = "https://charts.navigraph.com/favicon.ico";
+
+void load(const std::string& url) {
     page = Page::Loading;
     retry_at = 0;
-    sdk().set_url(device, page_url.c_str());
+    loading = url;
+    sdk().set_url(device, url.c_str());
+}
+void load_page() { load(page_url); }
+bool is_panel(const std::string& url) { return starts_with(url, page_url.substr(0, page_url.find('#'))); }
+bool is_navigraph(const std::string& url) { return starts_with(url, CHARTS_SITE) || starts_with(url, "https://identity.api.navigraph.com/"); }
+
+// What the pages may ask for: xplane.gtnCharts(), xplane.gtnPanel(), xplane.gtnSignIn(), xplane.gtnTyping(true). They only
+// leave a wish for tick(): the browser is busy calling us. Other sites can be in the browser while signing in.
+struct Wishes {
+    const char* go = nullptr;
+    bool show = false;
+    int typing = -1;  // 1: give the pop-up the keyboard, 0: give it back to X-Plane
+    int tries = 0;
+} wishes;
+const char* on_charts(XPLMAvionicsID, const char* text, void*) {
+    try {
+        settings = json::parse(text ? text : "[]").dump();
+    } catch (const std::exception&) {
+        settings = "[]";
+    }
+    wishes.go = CHARTS_HOST;
+    return sdk().return_string("null");
+}
+const char* on_panel(XPLMAvionicsID, const char*, void*) {
+    wishes.go = "";
+    return sdk().return_string("null");
+}
+const char* on_sign_in(XPLMAvionicsID, const char*, void*) {
+    wishes.show = true;
+    return sdk().return_string("null");
+}
+const char* on_typing(XPLMAvionicsID, const char* text, void*) {
+    wishes.typing = json::parse(text ? text : "", nullptr, false) == json(true);  // X-Plane ends it with a newline
+    wishes.tries = 30;
+    return sdk().return_string("null");
+}
+void grant_wishes() {
+    Wishes w = wishes;
+    wishes = {};
+    if (w.go) *w.go ? load(w.go) : load_page();
+    if ((w.show || w.typing == 1) && !popup_visible()) toggle_popup();  // only the pop-up takes the keyboard
+    if (w.typing == 1 && !XPLMHasAvionicsKeyboardFocus(device)) {
+        XPLMTakeAvionicsKeyboardFocus(device);
+        // A pop-up that just opened may not take it yet.
+        if (XPLMHasAvionicsKeyboardFocus(device)) log("The pop-up has the keyboard.");
+        else if (w.tries > 0) wishes.typing = 1, wishes.tries = w.tries - 1;
+        else log("X-Plane did not give the pop-up the keyboard.");
+    }
+    if (w.typing == 0 && XPLMHasAvionicsKeyboardFocus(device)) XPLMTakeAvionicsKeyboardFocus(nullptr);
+}
+
+void on_loaded(XPLMAvionicsID, const char* text, void*) {
+    std::string url = text ? text : "";
+    if (page == Page::Blank || retry_at) return;  // retry_at: the substitute page of a failed load
+    bool panel = is_panel(url), navigraph = is_navigraph(url);
+    if (panel != is_panel(loading) || (!panel && !navigraph)) return;
+    page = Page::Ready;
+    if (navigraph) {
+        try {
+            std::string gtn = page_url + (page_url.find('#') == std::string::npos ? "#" : "&") + "charts=1";
+            sdk().inject(device, (read_file(charts_script) + "(" + json(gtn).dump() + "," + settings + ")").c_str());
+        } catch (const std::exception& e) {
+            log(std::string("Could not read charts.js: ") + e.what());
+            wishes.go = "";
+        }
+    } else {
+        log("In-sim GTN 750 page loaded.");
+    }
+    for (Part& p : parts) p.press_to = 0;
+    send_power();
+}
+void on_load_error(XPLMAvionicsID, const char* text, const char* error, void*) {
+    std::string url = text ? text : "", why = error ? error : "unknown error";
+    if (page != Page::Loading || why.find("ABORTED") != std::string::npos) return;
+    if (is_panel(loading)) {
+        log("In-sim GTN 750 page did not load: " + why + ". Trying again.");
+        retry_at = now_seconds() + 3;
+    } else if (url == loading) {
+        log("Navigraph Charts did not load: " + why);
+        wishes.go = "";
+    }
 }
 
 float read_press(void* p) { return static_cast<Part*>(p)->press; }
@@ -181,8 +257,6 @@ float read_backlight(void*) {
     if (!device || !bus_alive()) return 0;
     return std::clamp(XPLMGetAvionicsBrightnessRheo(device), 0.0f, 1.0f);
 }
-// The 3D unit shows its screen while this is 1, black glass otherwise.
-float read_screen(void*) { return device && page == Page::Ready && bus_alive() ? 1.0f : 0.0f; }
 XPLMDataRef publish_float(const char* name, XPLMGetDataf_f read, void* refcon = nullptr) {
     return XPLMRegisterDataAccessor(name, xplmType_Float, 0, nullptr, nullptr, read, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
                                     nullptr, nullptr, nullptr, refcon, nullptr);
@@ -200,7 +274,6 @@ void register_controls() {
         if (p.turn_ref) p.refs[1] = publish_float(p.turn_ref, read_turn, &p);
     }
     backlight_ref = publish_float("gtn750/backlight", read_backlight);
-    screen_ref = publish_float("gtn750/screen_on", read_screen);
     popup_ref = XPLMRegisterDataAccessor("gtn750/popup_visible", xplmType_Int, 0, read_popup, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
                                          nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
 }
@@ -213,13 +286,13 @@ void unregister_controls() {
             if (r) XPLMUnregisterDataAccessor(r);
             r = nullptr;
         }
-    for (XPLMDataRef* r : {&backlight_ref, &screen_ref, &popup_ref}) {
+    for (XPLMDataRef* r : {&backlight_ref, &popup_ref}) {
         if (*r) XPLMUnregisterDataAccessor(*r);
         *r = nullptr;
     }
 }
 
-void create(const std::string& url) {
+void create(const std::string& url, const std::filesystem::path& charts) {
     if (device) return;
     if (!sdk().ok) {
         log("The in-sim GTN 750 needs X-Plane 12.4.4 or later. Tablets and phones work as usual.");
@@ -227,12 +300,10 @@ void create(const std::string& url) {
     }
     XPLMCreateAvionics_t params{};
     params.structSize = sizeof params;
-    params.screenWidth = SCREEN_W * SCALE;
-    params.screenHeight = SCREEN_H * SCALE;
-    params.bezelWidth = BEZEL_W * SCALE;
-    params.bezelHeight = BEZEL_H * SCALE;
-    params.screenOffsetX = SCREEN_X * SCALE;
-    params.screenOffsetY = SCREEN_Y * SCALE;  // the same from the top and from the bottom
+    // The "screen" is the whole page, and GTN750_screen.obj picks the GTN's screen out of it. X-Plane would take a screen offset
+    // from the top when it draws a page and from the bottom for clicks in the cockpit.
+    params.screenWidth = params.bezelWidth = BEZEL_W * SCALE;
+    params.screenHeight = params.bezelHeight = BEZEL_H * SCALE;
     params.deviceID = DEVICE_ID;
     params.deviceName = "GTN 750";
     params.contentType = xplm_WindowContentTypeBrowser;
@@ -245,9 +316,15 @@ void create(const std::string& url) {
         return;
     }
     page_url = url;
+    charts_script = charts;
+    wishes = {};
     page = Page::Blank;
     placed = false;
     sdk().add_function(device, "gtnBezel", on_page_bezel, nullptr);
+    sdk().add_function(device, "gtnCharts", on_charts, nullptr);
+    sdk().add_function(device, "gtnPanel", on_panel, nullptr);
+    sdk().add_function(device, "gtnSignIn", on_sign_in, nullptr);
+    sdk().add_function(device, "gtnTyping", on_typing, nullptr);
 }
 
 void destroy() {
@@ -267,6 +344,7 @@ void tick(double now) {
         if (std::fabs(p.turn_to - p.turn) < 0.002) p.turn = p.turn_to;
     }
     if (!device) return;
+    grant_wishes();
 
     // The page only runs while something shows it: an aircraft with the unit in its panel, or the pop-up.
     if (XPLMIsAvionicsBound(device) || popup_visible()) {
