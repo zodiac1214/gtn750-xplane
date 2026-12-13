@@ -44,7 +44,12 @@ if(MSVC)
     set_property(TARGET gtn750_core PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-add_library(GTN750 SHARED src/main.cpp)
+# The GTN 750 in the cockpit needs SDK 4.4 (X-Plane 12.4.4). Only unit.cpp sees it: the rest must keep the older,
+# smaller structs so it still runs on X-Plane 12.1.
+set(PLUGIN_SOURCES src/main.cpp src/unit.cpp)
+set_source_files_properties(src/unit.cpp PROPERTIES COMPILE_DEFINITIONS XPLM440)
+
+add_library(GTN750 SHARED ${PLUGIN_SOURCES})
 target_link_libraries(GTN750 PRIVATE gtn750_core)
 set_target_properties(GTN750 PROPERTIES PREFIX "" OUTPUT_NAME "GTN750" SUFFIX ".xpl")
 if(WIN32)
@@ -66,6 +71,6 @@ else()
 endif()
 
 if(GTN750_TESTS)
-    add_executable(gtn750_test_server tests/stub_main.cpp tests/xplm_stub.cpp src/main.cpp)
+    add_executable(gtn750_test_server tests/stub_main.cpp tests/xplm_stub.cpp ${PLUGIN_SOURCES})
     target_link_libraries(gtn750_test_server PRIVATE gtn750_core)
 endif()

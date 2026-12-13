@@ -266,12 +266,18 @@ function terminalPreview(){
   return previewFit(t.airport,coords,paths,seq,home,1.5);
 }
 fetch('/coast.json').then(r=>r.json()).then(v=>{shorelines=v;drawMap();}).catch(()=>{});
+// Size to draw a canvas at, and its pixels per unit of that size. In the cockpit the whole page is scaled (bezel.js):
+// drawings keep the GTN's own pixels there and only get sharper.
+let panelScale=1;
+function canvasSize(canvas){
+  const box=canvas.getBoundingClientRect();
+  return {w:Math.round(box.width/panelScale),h:Math.round(box.height/panelScale),dpr:(devicePixelRatio||1)*panelScale};
+}
 function drawMap() {
   const canvas=document.getElementById('movingMap');
   if(!canvas || (!positionFix && !data?.coords)) return;
-  const box=canvas.getBoundingClientRect();
-  if(box.width<1||box.height<1)return;
-  const w=Math.round(box.width),h=Math.round(box.height),dpr=(devicePixelRatio||1);
+  const {w,h,dpr}=canvasSize(canvas);
+  if(w<1||h<1)return;
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   }

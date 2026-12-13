@@ -2,9 +2,9 @@ name: X-Plane plugin
 
 on:
   push:
-    paths: ["plugin/**", "*.js", "*.html", "*.css", "*.json", ".github/workflows/plugin.yml"]
+    paths: ["plugin/**", "*.js", "*.html", "*.css", "*.json", "*.webp", "3D/**", "automation/**", ".github/workflows/plugin.yml"]
   pull_request:
-    paths: ["plugin/**", "*.js", "*.html", "*.css", "*.json", ".github/workflows/plugin.yml"]
+    paths: ["plugin/**", "*.js", "*.html", "*.css", "*.json", "*.webp", "3D/**", "automation/**", ".github/workflows/plugin.yml"]
   workflow_dispatch:
   # The Release workflow runs these builds and tests first, on the commit it is about to release.
   workflow_call:
@@ -118,3 +118,4 @@ jobs:
           node automation/test_utilities.cjs
           node automation/test_vcalc.cjs
           node automation/test_airspace.cjs
+          node automation/test_in_sim.cjs

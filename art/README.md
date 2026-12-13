@@ -16,3 +16,11 @@ Rebuild the images after changing a drawing:
 `wpt-frames.webp`, `xpdr-face.webp`, and the six inlined sprites in `gtn.css`
 (Utilities tiles, Find magnifier, Intercom, page titles, waypoint tiles, waypoint titles).
 Each sprite keeps the cell size and order the CSS expects.
+
+## The 3D GTN 750
+
+    python3 art/3d/build.py [path to blender]    # needs Blender, numpy, Pillow and cwebp
+
+makes `3D/` (OBJ and textures for X-Plane) and the pop-up's face, `bezel-unit.webp` and `bezel-knobs.webp`, from the same model.
+`layout.py` says where the keys and knobs are, `model.py` is the shape and the OBJ's commands, `build.py` the colors and legends.
+After moving something in `layout.py`, move it in `bezel.css` too; the screen is also in `plugin/src/unit.h`.

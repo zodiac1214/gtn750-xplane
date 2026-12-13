@@ -120,7 +120,7 @@ function displayCockpit() {
   for (const w of document.querySelectorAll('.radioWin')) {
     const r = w.dataset.win;
     w.querySelector('strong').textContent = aircraft ? formatMHz(aircraft[r+'_active_khz'],r) : '—';
-    w.querySelector('span').textContent = aircraft ? formatMHz(aircraft[r+'_standby_khz'],r) : '—';
+    w.querySelector('span').textContent = aircraft ? formatMHz(shownTarget(r+'_standby_khz'),r) : '—';
     w.querySelector('.activeKey').disabled = !aircraft || !paired || sending;
   }
   for (const b of document.querySelectorAll('[data-audio]')) {

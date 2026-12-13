@@ -1,5 +1,5 @@
 // X-Plane plugin entry points: starts the panel web server with X-Plane, runs the main-thread work in a
-// flight loop, and adds Plugins > GTN 750 Panel to show the tablet addresses.
+// flight loop, adds Plugins > GTN 750 Panel to show the tablet addresses, and runs the GTN 750 in the cockpit (unit.h).
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -21,6 +21,7 @@
 
 #include "server.h"
 #include "sim.h"
+#include "unit.h"
 
 using namespace gtn;
 
@@ -154,14 +155,22 @@ void show_window() {
     }
 }
 
+enum MenuItem : intptr_t { SHOW_ADDRESSES = 1, TOGGLE_POPUP, RELOAD_UNIT };
+
 void menu_handler(void*, void* item) {
-    if (item == reinterpret_cast<void*>(1)) show_window();
+    switch (reinterpret_cast<intptr_t>(item)) {
+        case SHOW_ADDRESSES: show_window(); break;
+        case TOGGLE_POPUP: unit::toggle_popup(); break;
+        case RELOAD_UNIT: unit::reload(); break;
+    }
 }
+void add_menu_item(const char* text, MenuItem item) { XPLMAppendMenuItem(menu_id, text, reinterpret_cast<void*>(item), 0); }
 
 float flight_loop(float, float, int, void*) {
     double now = now_seconds();
     main_thread().pump();
     cockpit::sample(now);
+    unit::tick(now);
     flush_log();
     if (now >= next_sync) {
         fms::sync();
@@ -186,13 +195,17 @@ PLUGIN_API int XPluginStart(char* name, char* sig, char* desc) {
     plugin_folder = u8path(path).parent_path().parent_path();  // .../plugins/GTN750/win_x64/GTN750.xpl
     int item = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "GTN 750 Panel", nullptr, 0);
     menu_id = XPLMCreateMenu("GTN 750 Panel", XPLMFindPluginsMenu(), item, menu_handler, nullptr);
-    XPLMAppendMenuItem(menu_id, "Show tablet addresses", reinterpret_cast<void*>(1), 0);
+    add_menu_item("Show tablet addresses", SHOW_ADDRESSES);
+    add_menu_item("Show or hide the GTN 750 pop-up", TOGGLE_POPUP);
+    add_menu_item("Reload the GTN 750 page", RELOAD_UNIT);
+    unit::register_controls();
     return 1;
 }
 
 PLUGIN_API void XPluginStop() {
     if (window) XPLMDestroyWindow(window);
     window = nullptr;
+    unit::unregister_controls();
     if (menu_id) XPLMDestroyMenu(menu_id);
     menu_id = nullptr;
 #ifdef _WIN32
@@ -223,12 +236,15 @@ PLUGIN_API int XPluginEnable() {
     server = std::make_unique<PanelServer>(config);
     if (server->start()) {
         log(std::string("Version ") + GTN750_VERSION + ". Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
+        // This page is served to X-Plane's own browser. The key goes after '#', which browsers never send or log.
+        unit::create(fmt("http://127.0.0.1:%d/in-sim", config.port) + (config.require_key ? "#key=" + config.key : ""));
     }
     flush_log();
     return 1;
 }
 
 PLUGIN_API void XPluginDisable() {
+    unit::destroy();  // before the server it reads from
     main_thread().stop();  // first, so web threads waiting on X-Plane are released
     if (server) server->stop();
     server.reset();

@@ -47,6 +47,10 @@ Screenshots come from the plugin's test server with sample data, not from a real
 
 **Updates:** from the release after v0.1.0, [SkunkCrafts Updater](https://updater.skunkcrafts.com/) finds the plugin in `Resources/plugins` and offers each new version. Your settings and paired devices are kept. If you have v0.1.0, install a newer zip by hand once.
 
+## In the cockpit (X-Plane 12.4.4 or later)
+
+The same GTN 750 also works inside X-Plane: a 3D unit for the aircraft's panel with a live touchscreen, keys and knobs, and a pop-up. The pop-up works in any aircraft: **Plugins → GTN 750 Panel → Show or hide the GTN 750 pop-up**. To put the unit in a panel, see the [User guide](docs/USER_GUIDE.md#the-gtn-750-in-the-cockpit).
+
 ## Fly
 
 1. Start X-Plane and load a flight.

@@ -2,7 +2,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090b0d"><meta name="apple-mobile-web-app-title" content="GTN 750"><link rel="manifest" href="/manifest.json">
 <title>GTN 750 practice panel</title>
-<link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/gtn.css">
+<link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/gtn.css"><link rel="stylesheet" href="/bezel.css">
+<script>const inSim=location.pathname==='/in-sim';if(inSim)document.documentElement.classList.add('inSim');</script>
 <main><div class="unit"><div class="display">
 <div class="radioStrip"><div class="radioWin" data-win="com1"><button class="activeKey" data-active="com1" aria-label="COM1 active frequency, transfer"><small>COM</small><strong>—</strong></button><i class="flip" aria-hidden="true">↕</i><button data-radio="com1" aria-label="COM1 standby frequency"><small>STBY</small><span>—</span></button></div>
 <div class="audioStack"><button id="audioBtn">Audio Panel</button><button id="icsBtn">Intercom</button></div>
@@ -361,6 +362,7 @@ function panelOverflow(){
   return Math.max(Math.max(h,innerHeight)/innerHeight,w/innerWidth);
 }
 function fitPanel(){
+  if(inSim)return; // bezel.js fits the unit in the cockpit
   const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
   const full=!!(doc.fullscreenElement||doc.webkitFullscreenElement||navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
   root.classList.toggle('fit',full);
@@ -390,4 +392,4 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 setInterval(()=>{if(document.documentElement.classList.contains('fit')&&(panelOverflow()>1.002||document.querySelector('main').style.zoom))fitPanel();},1000);
 notAvailable(el('msgKey'),'Messages');
 render(); telemetry();
-</script><script src="/cockpit.js"></script></html>
+</script><script src="/cockpit.js"></script><script src="/bezel.js"></script></html>

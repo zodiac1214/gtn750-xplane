@@ -23,6 +23,11 @@ Install
    On a Mac, allow incoming connections for X-Plane if macOS asks.
    On Linux, open TCP port 8750 if a firewall (such as ufw) is on.
 
+GTN 750 in the cockpit (X-Plane 12.4.4 or later): Plugins > GTN 750 Panel >
+Show or hide the GTN 750 pop-up. For an aircraft's panel, copy the files in the 3D
+folder to the aircraft's objects folder, add GTN750.obj in Plane Maker and tick
+"clickable".
+
 Updates: SkunkCrafts Updater finds this folder by skunkcrafts_updater.cfg and
 installs new releases (close X-Plane first). settings.txt and paired devices
 are kept.
