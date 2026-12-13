@@ -1,3 +1,5 @@
+// ponytail: AbortSignal.timeout is missing before iOS 16 Safari; without it every engine and G5 poll fails.
+if(!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};
 // Migrate the key from previously paired tabs so Safari can reuse it on this origin.
 const panelPairing = (() => {
   // A browser that blocks web storage throws on every access: keep the key in memory then.
@@ -15,8 +17,11 @@ const panelPairing = (() => {
 })();
 // Full-screen toggle for tablets. Hidden where the browser has no full-screen API (iPhone Safari)
 // or the panel already runs full screen from the Home Screen icon.
+const panelFramed = window.top !== window;  // inside /gtn-engine
+if (panelFramed) document.documentElement.classList.add('framed');
 function fullscreenKey(button) {
-  const doc = document, root = doc.documentElement;
+  const doc = panelFramed ? window.top.document : document, root = doc.documentElement;
+  if (panelFramed && button && !button.closest('.bezel')) { button.hidden = true; return; }
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const leave = doc.exitFullscreen || doc.webkitExitFullscreen;
   const active = () => doc.fullscreenElement || doc.webkitFullscreenElement;
@@ -47,10 +52,10 @@ addEventListener('DOMContentLoaded', () => fullscreenKey(document.getElementById
 // the new page asks for one tap to turn it back on. From the Home Screen icon there is nothing to restore.
 function panelSwitcher(fullscreenButton) {
   const doc = document, root = doc.documentElement;
-  const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
-  const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines'], ['/gtn-engine', 'GTN + engine']];
+  const here = (panelFramed ? window.top.location : location).pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
-  const active = () => doc.fullscreenElement || doc.webkitFullscreenElement;
+  const top = window.top.document, active = () => top.fullscreenElement || top.webkitFullscreenElement;
   const style = doc.createElement('style');
   style.textContent =
     '#panelSwitch{display:grid;place-items:center;color:#d8d8d4}' +
@@ -74,6 +79,7 @@ function panelSwitcher(fullscreenButton) {
     const link = doc.createElement('a');
     link.href = path;
     link.textContent = name;
+    if (panelFramed) link.target = '_top';
     if (path === here) link.setAttribute('aria-current', 'page');
     link.onclick = event => {
       if (path === here) { event.preventDefault(); menu.close(); return; }
@@ -96,6 +102,7 @@ function panelSwitcher(fullscreenButton) {
     '<rect x="3" y="3" width="7.5" height="18" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg>';
   key.onclick = () => { if (menu.showModal) menu.showModal(); else menu.setAttribute('open', ''); };
   const bezel = fullscreenButton && fullscreenButton.closest('.bezel');
+  if (panelFramed && !bezel) return;
   if (bezel) bezel.insertBefore(key, fullscreenButton);
   else { key.className = 'corner'; doc.body.appendChild(key); }
 

@@ -101,6 +101,7 @@ void build_window_lines() {
         window_lines.push_back(fmt("   G5s:          http://%s:%d/g5", a.c_str(), port));
         window_lines.push_back(fmt("   Radios:     http://%s:%d/avionics", a.c_str(), port));
         window_lines.push_back(fmt("   1 engine:   http://%s:%d/single-engine", a.c_str(), port));
+        window_lines.push_back(fmt("   GTN + engine: http://%s:%d/gtn-engine", a.c_str(), port));
         window_lines.push_back(fmt("   2 engines:   http://%s:%d/engines", a.c_str(), port));
         window_lines.push_back("");
     }
