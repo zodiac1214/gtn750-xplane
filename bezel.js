@@ -1,9 +1,10 @@
-// The GTN 750 in the X-Plane cockpit (plugin/src/unit.cpp). The plugin opens the GTN page as /in-sim in X-Plane's own browser,
-// 840 x 808 GTN pixels for the whole unit: the screen part of it is drawn on the 3D unit, all of it is the pop-up.
-// This file scales the page to that size and gives it the unit's bezel: HOME, Direct-To, the volume knob and the two right
-// knobs, worked from the pop-up here and from the 3D cockpit through gtnBezel(). Tablets and phones never run it.
+// The GTN 750 in the X-Plane cockpit (plugin/src/unit.cpp). The plugin opens the GTN page as /in-sim in X-Plane's own browser.
+// The page is the pop-up: the screen inside a picture of the unit with working keys and knobs. X-Plane puts only the screen part
+// in the cockpit, inside the 3D unit, whose keys and knobs come in through gtnBezel(). Tablets and phones never run this file.
 if (inSim) (() => {
   const root = document.documentElement, main = document.querySelector('main'), bezel = document.querySelector('.bezel');
+  // Inside the Navigraph site (charts.js), for the Charts page.
+  const site = 'https://charts.navigraph.com', onSite = parent !== window && new URLSearchParams(location.hash.slice(1)).has('charts');
   function fit() {
     panelScale = innerWidth / 840;  // drawMap() and drawTraffic() draw sharper, not smaller
     main.style.transform = 'scale(' + panelScale + ')';
@@ -120,7 +121,7 @@ if (inSim) (() => {
   }
   window.gtnBezel = act;  // from the 3D cockpit: gtnBezel('inner', 'turn', -1), gtnBezel('home', 'down')
   // The 3D unit moves along with the pop-up.
-  const tell = (part, event, step = 0) => window.xplane?.gtnBezel?.({part, event, step});
+  const tell = (part, event, step = 0) => {const move = {part, event, step}; onSite ? parent.postMessage({gtnMove: move}, site) : window.xplane?.gtnBezel?.(move);};
   const worked = (part, event, step) => {act(part, event, step); tell(part, event, step);};
 
   for (const part of ['home', 'dto']) {  // these two keep the page's own handlers
@@ -154,10 +155,54 @@ if (inSim) (() => {
     }, {passive: false});
   }
   addEventListener('contextmenu', e => e.preventDefault());
+  // The charts site may have the keyboard (charts.js): a touch of the GTN gives it back to X-Plane.
+  if (onSite) addEventListener('pointerdown', () => parent.postMessage({gtnTyping: false}, site), true);
 
   // The aircraft's electrical bus: a dark screen without it, and the Home page when it comes back.
   window.gtnPower = on => {
     if (on && root.classList.contains('unpowered')) {historyStack = []; page = 'Home'; render();}
     root.classList.toggle('unpowered', !on);
   };
+
+  // ---- Charts: the Navigraph Charts site. The plugin moves the browser to that site, where charts.js shows this page again
+  // with the charts on top of the Charts page; we tell it where that is, and it passes on the keys and knobs.
+  // That copy of the page has its own storage in newer browsers: take the pilot's settings along.
+  const settings = () => Object.entries({...localStorage}).filter(([key]) => key !== 'panelKey');
+  const drawPage = render;
+  render = function () {
+    el('screen').style.height = '';
+    drawPage();
+    const key = document.querySelector('.wpCharts');
+    if (key) {key.disabled = false; key.onclick = () => go('Charts');}
+    if (onSite) {
+      let area = null;
+      if (page === 'Charts') {
+        el('screen').replaceChildren();
+        const b = el('screen').getBoundingClientRect();
+        area = [b.left, b.top, b.width, el('softkeys').getBoundingClientRect().top - b.top];
+      }
+      parent.postMessage({gtnCharts: area}, site);
+    } else if (page === 'Charts') {
+      if (window.xplane?.gtnCharts) {
+        el('screen').querySelector('p').textContent = 'Opening Navigraph Charts…';
+        window.xplane.gtnCharts(settings());
+      } else if (window.xplane) {  // X-Plane keeps a plugin loaded until it quits, so an update leaves the old one running
+        el('screen').querySelector('p').textContent = 'The plugin was updated. Quit X-Plane and start it again to open Navigraph Charts.';
+      } else {  // no plugin to move the browser: the site in a plain frame, where signing in may not work
+        const top = el('screen').getBoundingClientRect().top, height = (el('softkeys').getBoundingClientRect().top - top) / panelScale;
+        const f = document.createElement('iframe');
+        f.className = 'charts'; f.src = site + '/'; f.style.height = height / .75 + 'px';
+        el('screen').replaceChildren(f); el('screen').style.height = height + 'px';
+        return;
+      }
+    }
+  };
+  if (onSite) {
+    addEventListener('message', e => {
+      if (e.source !== parent || e.origin !== site) return;
+      if (Array.isArray(e.data?.gtnBezel)) gtnBezel(...e.data.gtnBezel);
+      if (typeof e.data?.gtnPower === 'boolean') gtnPower(e.data.gtnPower);
+    });
+    historyStack = ['Home']; page = 'Charts'; render();
+  }
 })();

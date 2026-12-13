@@ -382,7 +382,12 @@ void PanelServer::routes() {
         static const std::regex layout_re("/map/layout/([A-Za-z0-9_-]{1,12})");
         static const std::regex tile_re("/map/(terrain|relief|airports|water|context|fixes)/(-?\\d{1,2})/(-?\\d{1,3})");
         std::smatch m;
-        if (target == "/" || target == "/in-sim") return file("index.html");  // /in-sim: the unit in the cockpit (bezel.js)
+        if (target == "/") return file("index.html");
+        if (target == "/in-sim") {  // the unit in the cockpit (bezel.js), also inside the Navigraph Charts site (charts.js)
+            res.headers.erase("X-Frame-Options");
+            res.set_header("Content-Security-Policy", "frame-ancestors https://charts.navigraph.com");
+            return file("index.html");
+        }
         if (target == "/g5" || target == "/avionics" || target == "/engines" || target == "/single-engine") return file(target.substr(1) + ".html");
         if (target == "/g5.js" || target == "/avionics.js" || target == "/engines.js" || target == "/single-engine.js" || target == "/units.js") return file(target.substr(1));
         if ((target == "/pair" || target == "/pair-g5") && req.remote_addr == "127.0.0.1" &&

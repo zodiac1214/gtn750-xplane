@@ -1,0 +1,34 @@
+I
+800
+OBJ
+
+# GTN 750 for X-Plane 12.4.4 or later with the GTN 750 Panel plugin. Made by art/3d/build.py: change that, not this.
+# Units are metres. The origin is on the surface of the instrument panel, in the middle of the unit.
+
+GLOBAL_cockpit_lit
+TEXTURE	GTN750_screen_ALB.png
+TEXTURE_NORMAL	GTN750_screen_NRM.png
+TEXTURE_LIT	GTN750_screen_LIT.png
+NORMAL_METALNESS
+GLOBAL_specular	1
+POINT_COUNTS	4	0	0	6
+
+VT	-0.059720	-0.063122	0.004600	0.000000	0.000000	1.000000	0.123810	0.086634
+VT	0.053673	0.070682	0.004600	0.000000	0.000000	1.000000	0.838095	0.962871
+VT	0.053673	-0.063122	0.004600	0.000000	0.000000	1.000000	0.838095	0.086634
+VT	-0.059720	0.070682	0.004600	0.000000	0.000000	1.000000	0.123810	0.962871
+
+IDX	0
+IDX	1
+IDX	2
+IDX	0
+IDX	3
+IDX	1
+
+# The GTN 750's screen: goes at the same place as GTN750.obj.
+# <device> <electrical buses, a sum of 1 2 4 8 16 32> <brightness knob, -1 for none> <readable in daylight> <nits>
+ATTR_cockpit_device	gtn750_panel	1	-1	1	2000
+ATTR_manip_device	hand	gtn750_panel	GTN 750
+TRIS	0 6
+ATTR_manip_none
+ATTR_no_cockpit

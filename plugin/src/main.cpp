@@ -237,7 +237,7 @@ PLUGIN_API int XPluginEnable() {
     if (server->start()) {
         log(std::string("Version ") + GTN750_VERSION + ". Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
         // This page is served to X-Plane's own browser. The key goes after '#', which browsers never send or log.
-        unit::create(fmt("http://127.0.0.1:%d/in-sim", config.port) + (config.require_key ? "#key=" + config.key : ""));
+        unit::create(fmt("http://127.0.0.1:%d/in-sim", config.port) + (config.require_key ? "#key=" + config.key : ""), config.web / "charts.js");
     }
     flush_log();
     return 1;

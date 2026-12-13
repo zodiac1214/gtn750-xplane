@@ -24,9 +24,11 @@ Install
    On Linux, open TCP port 8750 if a firewall (such as ufw) is on.
 
 GTN 750 in the cockpit (X-Plane 12.4.4 or later): Plugins > GTN 750 Panel >
-Show or hide the GTN 750 pop-up. For an aircraft's panel, copy the files in the 3D
-folder to the aircraft's objects folder, add GTN750.obj in Plane Maker and tick
-"clickable".
+Show or hide the GTN 750 pop-up. For an aircraft's panel, put this whole
+folder in the aircraft's plugins folder instead of Resources/plugins. In Plane
+Maker add GTN750.obj and GTN750_screen.obj from its 3D folder at the same
+place and tick "clickable" for both. The Charts page opens Navigraph Charts
+with your own Navigraph account.
 
 Updates: SkunkCrafts Updater finds this folder by skunkcrafts_updater.cfg and
 installs new releases (close X-Plane first). settings.txt and paired devices

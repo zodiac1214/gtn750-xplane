@@ -13,7 +13,7 @@ rm -rf "$dest"
 mkdir -p "$dest/$platform" "$dest/web/fonts"
 cp "$xpl" "$dest/$platform/GTN750.xpl"
 cd "$repo"
-cp index.html g5.html avionics.html engines.html single-engine.html cockpit.js navigation.js waypoints.js practice.js utilities.js pairing.js g5.js avionics.js engines.js single-engine.js units.js weather.js traffic.js bezel.js \
+cp index.html g5.html avionics.html engines.html single-engine.html cockpit.js navigation.js waypoints.js practice.js utilities.js pairing.js g5.js avionics.js engines.js single-engine.js units.js weather.js traffic.js bezel.js charts.js \
    panel.css gtn.css bezel.css ./*.webp coast.json manifest.json map-context.zip "$dest/web/"
 cp fonts/*.ttf "$dest/web/fonts/"
 cp -R 3D "$dest/3D"  # the GTN 750 for an aircraft's panel
