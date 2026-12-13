@@ -18,7 +18,6 @@ const base = 'http://localhost:8750';
     const sim = (...args) => page.evaluate(a => gtnBezel(...a), args);
     const title = () => page.locator('#title').innerText();
     const standby = r => page.locator('[data-radio="'+r+'"] span').innerText();
-    const active = r => page.locator('[data-active="'+r+'"] strong').first().innerText();
     const rim = async (part, side) => {const b = await page.locator('.knob.'+part).boundingBox(); await page.mouse.click(b.x + b.width*(side > 0 ? .92 : .08), b.y + b.height/2);};
     const middle = async part => {const b = await page.locator('.knob.'+part).boundingBox(); return [b.x + b.width/2, b.y + b.height/2];};
 
@@ -79,7 +78,7 @@ const base = 'http://localhost:8750';
     const hold = async ms => {await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up();};
     await hold(900);
     await page.waitForFunction(() => aircraft.com1_active_khz === 122800);
-    assert.equal(await active('com1'), '122.800');
+    await page.waitForFunction(() => document.querySelector('[data-active="com1"] strong').textContent === '122.800');
     await hold(900);
     await page.waitForFunction(() => aircraft.com1_active_khz === 119100);
     await hold(50);
