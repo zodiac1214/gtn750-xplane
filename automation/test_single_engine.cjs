@@ -81,7 +81,7 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.locator('#cylinders tbody tr').last().locator('td').first().innerText(),'200');
     assert.equal(await page.locator('#egtDif').innerText(),'DIF 56');
     await tap('Units');await tap('°F');await tap('US gal');await page.locator('#unitsDialog').getByRole('button',{name:'Done'}).tap();
-    assert.equal(await page.locator('[data-engine="oat"]').innerText(),'68');
+    assert.equal(await page.locator('[data-engine="oat"]').innerText(),'20');  // OAT stays in °C
     assert.equal(await page.locator('[data-engine="flow"]').innerText(),'10.0');
     assert.deepEqual(errors, []);
     console.log('single engine: ok');

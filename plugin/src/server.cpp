@@ -263,7 +263,7 @@ bool PanelServer::start() {
     http_->set_keep_alive_max_count(20);
     char name[256] = {0};
     if (gethostname(name, sizeof name - 1) == 0) pc_name_ = name;
-    http_->set_default_headers({{"X-Content-Type-Options", "nosniff"}, {"X-Frame-Options", "DENY"}});
+    http_->set_default_headers({{"X-Content-Type-Options", "nosniff"}, {"X-Frame-Options", "SAMEORIGIN"}});
     // Bodies are tiny (controls are under 2 KB): refuse anything bigger before it is buffered.
     http_->set_payload_max_length(4096);
     http_->set_pre_routing_handler([this](const httplib::Request& req, httplib::Response& res) {
@@ -384,6 +384,7 @@ void PanelServer::routes() {
         std::smatch m;
         if (target == "/" || target == "/in-sim") return file("index.html");  // /in-sim: the unit in the cockpit (bezel.js)
         if (target == "/g5" || target == "/avionics" || target == "/engines" || target == "/single-engine") return file(target.substr(1) + ".html");
+        if (target == "/gtn-engine") return file("index.html");
         if (target == "/g5.js" || target == "/avionics.js" || target == "/engines.js" || target == "/single-engine.js" || target == "/units.js") return file(target.substr(1));
         if ((target == "/pair" || target == "/pair-g5") && req.remote_addr == "127.0.0.1" &&
             (req.get_header_value("Host") == fmt("localhost:%d", config_.port) || req.get_header_value("Host") == fmt("127.0.0.1:%d", config_.port))) {

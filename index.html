@@ -361,12 +361,20 @@ function panelOverflow(){
   r.classList.remove('fit');const h=r.scrollHeight,w=r.scrollWidth;r.classList.add('fit');
   return Math.max(Math.max(h,innerHeight)/innerHeight,w/innerWidth);
 }
+if(location.pathname==='/gtn-engine'){
+  // ponytail: the 1 engine page in a frame, so its code stays in one place.
+  document.body.classList.add('withEngine');
+  const f=document.createElement('iframe');f.id='engineFrame';f.src='/single-engine';f.title='Engine monitor';
+  document.querySelector('main>aside').after(f);
+}
 function fitPanel(){
   if(inSim)return; // bezel.js fits the unit in the cockpit
   const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
   const full=!!(doc.fullscreenElement||doc.webkitFullscreenElement||navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
   root.classList.toggle('fit',full);
-  const W=innerWidth,H=innerHeight,landscape=W>H&&W>=700;
+  // The body is padded by the safe areas (an iPad in full screen keeps ~32 px top and bottom): fit inside them.
+  const pad=getComputedStyle(doc.body),px=k=>parseFloat(pad[k])||0;
+  const W=innerWidth-px('paddingLeft')-px('paddingRight'),H=innerHeight-px('paddingTop')-px('paddingBottom'),landscape=W>H&&W>=700;
   document.body.classList.toggle('landscape',landscape);
   let z=1;
   for(let i=0;i<4;i++){

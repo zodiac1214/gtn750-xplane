@@ -177,7 +177,7 @@ function render() {
   // Electrics and outside air
   const rows = [['BUS', num(s.bus) ? s.bus.toFixed(1)+' V' : '--']];
   s.engines.forEach((e, i) => rows.push([`AMPS${eng[i] ? ' '+eng[i] : ''}`, num(e.amps) ? Math.round(e.amps)+' A' : '--']));
-  rows.push(['OAT', num(s.oat) ? Math.round(units.fromC(s.oat))+units.tempUnit() : '--']);
+  rows.push(['OAT', num(s.oat) ? Math.round(s.oat)+'°C' : '--']);  // OAT always in °C
   const elec = $('#elec');
   if (elec.children.length !== rows.length) elec.innerHTML = rows.map(() => '<div class="row"><span></span><output></output></div>').join('');
   rows.forEach(([label, value], i) => { elec.children[i].firstChild.textContent = label; elec.children[i].lastChild.textContent = value; });

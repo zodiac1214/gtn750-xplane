@@ -13,6 +13,24 @@ body.landscape main{width:auto;max-width:none;margin:0;box-sizing:border-box;gri
 body.landscape #engineMonitor [data-field="map"],body.landscape #engineMonitor [data-field="rpm"]{--dh:var(--arc,112px)}
 footer{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;height:calc(30px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);font-size:13px;color:#bdc9d0}
 #fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;color:#bdc9d0}#fullscreen[hidden]{display:none}
+html.framed footer{display:none}
+/* Beside the GTN the monitor is small on an iPad: larger readings and labels there. */
+html.framed #engineChart .val{font-size:18px}html.framed #engineChart[data-tit="1"] .val{font-size:16px}html.framed #engineChart[data-tit="1"] .val.tit{font-size:16px}
+html.framed #engineChart .axis,html.framed #engineChart .axisTag{font-size:13px}html.framed #engineChart .axis b{font-size:13px}
+html.framed #engineChart .cyl>em,html.framed #engineChart em.tit{font-size:15px}
+html.framed #engineChart .selRead{font-size:15px}html.framed #engineChart .selRead b{font-size:30px}
+html.framed #engineMonitor h2{font-size:13px}html.framed #showEngineLimits{font-size:14px}
+html.framed #engineMonitor [data-field] dt{font-size:12px!important}
+html.framed #engineMonitor [data-field] dd strong{font-size:24px!important}
+html.framed #engineMonitor [data-field="map"] dd strong,html.framed #engineMonitor [data-field="rpm"] dd strong{font-size:min(22cqw,calc(var(--dh)*.36))!important}
+html.framed #engineMonitor [data-field="map"] dt,html.framed #engineMonitor [data-field="rpm"] dt{font-size:17px!important}
+html.framed #engineMonitor dd small{font-size:13px}
+html.framed .hgauge span{font-size:12px}
+html.framed #engineMonitor :is([data-field="oilP"],[data-field="oilT"],[data-field="flow"]) dd strong{font-size:21px!important}html.framed #engineMonitor :is([data-field="oilP"],[data-field="oilT"],[data-field="flow"]) dt{font-size:11px!important;white-space:nowrap}html.framed .arcTick,html.framed .arcRedNum{font-size:15px}html.framed{background:#080d10}html.framed body.landscape main{height:100%;padding:0}
+html.framed #unitsKey{position:static;display:inline-block;height:auto;margin-left:10px;padding:1px 5px;font-size:12px;vertical-align:baseline}
+html.framed #engineSystems dt,html.framed #engineFuel dt{font-size:11px!important;letter-spacing:0!important;white-space:nowrap}
+/* Short chart beside the GTN: keep the scale ends, drop the middle ticks that crowd. */
+html.framed #engineChart .axis span:nth-child(2){visibility:hidden}html.framed #engineChart .axis.cht span:first-child,html.framed #engineChart .axisTag.num{visibility:hidden}
 </style>
 <body class="landscape">
 <main>
